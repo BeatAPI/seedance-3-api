@@ -1,4 +1,8 @@
-# Seedance 3.0 / Seedance 3 API — Python, Node.js & cURL Client + Examples (by BeatAPI)
+<p align="center">
+  <img src="assets/banner.svg" alt="Seedance 3.0 / Seedance 3 API Starter Kit by BeatAPI" width="100%" />
+</p>
+
+# Seedance 3.0 / Seedance 3 API — Python, Node.js, TypeScript & cURL Client (by BeatAPI)
 
 [![CI](https://github.com/BeatAPI/seedance-3-api/actions/workflows/ci.yml/badge.svg)](https://github.com/BeatAPI/seedance-3-api/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/BeatAPI/seedance-3-api?style=flat-square&color=1258ff)](https://github.com/BeatAPI/seedance-3-api/releases)
@@ -18,11 +22,11 @@ Zero-dependency **Python 3**, **Node.js 20+**, and **cURL** starter kit plus a l
 
 ```mermaid
 flowchart LR
-  A["Python / Node.js / cURL App"] --> B["BeatAPI Seedance 3 Starter Client"]
+  A["Python / Node.js / TypeScript / cURL App"] --> B["BeatAPI Seedance 3 Starter Client"]
   B -->|"Optional local media"| C["POST /v1/files"]
   C -->|"Public HTTPS URL"| B
   B -->|"Idempotency-Key + model=seedance-2.5"| D["POST /v1/videos/tasks"]
-  D -->|"task_id"| E["Poll GET /v1/tasks/{id}"]
+  D -->|"task_id"| E["Poll GET /v1/tasks/{id} or Webhook"]
   E -->|"succeeded"| F["MP4 Video URL + Usage Receipt"]
   E -->|"failed / moderated"| G["100% Automatic Refund"]
 ```
@@ -34,6 +38,8 @@ flowchart LR
 - [`examples/image_to_video.py`](examples/image_to_video.py) — Animate a first frame into video.
 - [`examples/reference_to_video.py`](examples/reference_to_video.py) — Reference-guided video generation.
 - [`node/quickstart.mjs`](node/quickstart.mjs) & [`node/poll.mjs`](node/poll.mjs) — Zero-dependency Node.js 20+ ESM scripts.
+- [`typescript/client.ts`](typescript/client.ts) — Strictly typed zero-dependency TypeScript client for Next.js, Express, and Workers.
+- [`examples/webhook_handler.mjs`](examples/webhook_handler.mjs) — Production webhook receiver for `callback_url` async delivery.
 - [`curl/examples.sh`](curl/examples.sh) — Direct REST cURL commands with `Idempotency-Key`.
 - [`scripts/estimate-cost.mjs`](scripts/estimate-cost.mjs) — Offline USD cost estimator (no API key needed).
 
@@ -132,6 +138,21 @@ To switch models—including moving to a new release on Day 0 without touching c
 BEATAPI_MODEL=seedance-2.5-flash python3 examples/text_to_video.py
 ```
 
+## Production Prompt & Workflow Cookbook (Seedance 2.5 / Seedance 3 Watchlist)
+
+Take advantage of ByteDance Seedance 2.5's **two-tier cost workflow** (`seedance-2.5-flash` drafts → `seedance-2.5` final renders) and **audio-only reference support**:
+
+### Recipe 1: Two-Stage Budget Workflow (Save ~38% During Storyboarding)
+1. Iterate camera blocking and pacing with `model: "seedance-2.5-flash"`, `resolution: "480p"` (**$0.0597/sec**, ~$0.48 per 8s test).
+2. Lock the winning seed and prompt, then promote to `model: "seedance-2.5"`, `resolution: "1080p"` or `"4K"` for final delivery.
+
+### Recipe 2: Audio-Driven Music / Voiceover Video (No Visual Ref Required)
+- Unlike models that reject audio-only references, live `seedance-2.5` allows `reference_audios` without an accompanying image or video:
+  > *"Cut kinetic neon street choreography and raindrop macro ripples in sync with the percussion transients in `@audio1`. Anamorphic 21:9 framing."*
+
+### Recipe 3: Same-Endpoint Edit & Extend for Long-Form Continuity
+- Use `task_type: "edit"` to relight or swap props in an existing take, or `task_type: "extend"` with `aspect_ratio: "adaptive"` to push a 10s hero shot up to a cohesive 20–30s sequence.
+
 ## Live Gateway Contract & Practical Notes
 
 - **Gateway Base URL:** `https://api.beatapi.io`
@@ -172,8 +193,8 @@ Yes. Live `seedance-2.5` accepts up to **30 reference images**, **10 reference v
 ### 5. Do I get charged if a generation fails or hits content moderation?
 No. BeatAPI automatically refunds 100% of the task charge when a job ends in `failed` or `canceled` status, and every `POST` request includes an `Idempotency-Key` to prevent duplicate billing on network retries.
 
-### 6. Do I need to install third-party SDKs to run the Python or Node.js examples?
-No. Both the Python 3 scripts (`urllib.request`) and Node.js 20+ scripts (native `fetch`) use zero external packages, so you can clone the repo and run them immediately.
+### 6. Do I need to install third-party SDKs to run the Python, Node.js, or TypeScript examples?
+No. The Python 3 scripts (`urllib.request`), Node.js 20+ scripts (native `fetch`), and strict TypeScript client all use zero external runtime packages, so you can clone the repo and integrate immediately.
 
 ## Running Tests
 
